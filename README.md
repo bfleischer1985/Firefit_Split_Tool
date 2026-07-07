@@ -25,9 +25,15 @@ fertig für Instagram.
 
 ## Nutzung
 
-1. [`lauf-analyse.html`](lauf-analyse.html) herunterladen und per Doppelklick
-   im Browser öffnen (empfohlen: **Chrome oder Edge** → MP4-Export; Firefox
-   erzeugt WebM)
+**🌐 Direkt im Browser starten — ohne Download:**
+👉 **[bfleischer1985.github.io/Firefit_Split_Tool/lauf-analyse.html](https://bfleischer1985.github.io/Firefit_Split_Tool/lauf-analyse.html)**
+
+Auch dabei bleibt alles lokal: Das Video wird nur in deinem Browser verarbeitet,
+nichts wird hochgeladen.
+
+1. Tool über den Link oben öffnen — oder [`lauf-analyse.html`](lauf-analyse.html)
+   herunterladen und per Doppelklick öffnen (empfohlen: **Chrome oder Edge**
+   → MP4-Export; Firefox erzeugt WebM)
 2. Video reinziehen, Wettkampf/Name/Team/Datum eintragen, Disziplin-Preset wählen
 3. Video abspielen und Marken setzen: `Enter` beim Start und bei jedem
    Split-Ereignis (das Tool zeigt immer das nächste erwartete Ereignis an)
