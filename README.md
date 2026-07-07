@@ -20,6 +20,9 @@ fertig für Instagram.
   mit Kamera-Icons, Caption oder Aktionsleiste
 - 📝 **Optionaler Markdown-Export** der Lauf-Notiz mit allen Splits im
   Frontmatter (z. B. für Obsidian/Dataview)
+- 🌍 **Deutsch / English:** Sprachumschalter oben rechts — auch die
+  Split-Presets wechseln mit / language toggle top right, split presets
+  switch along
 - 🔒 **100 % lokal:** Kein Upload, kein Server, keine Installation — eine
   einzige HTML-Datei
 

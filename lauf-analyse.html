@@ -14,7 +14,11 @@
     margin: 0; padding: 16px; background: var(--bg); color: var(--text);
     font-family: "Segoe UI", system-ui, sans-serif; font-size: 15px;
   }
-  h1 { font-size: 20px; margin: 0 0 12px; }
+  h1 { font-size: 20px; margin: 0; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 12px; }
+  #langswitch { display: flex; gap: 4px; }
+  #langswitch button { padding: 5px 10px; font-size: 13px; font-weight: 600; }
+  #langswitch button.active { background: var(--accent); border-color: var(--accent); }
   h2 { font-size: 15px; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
   .layout { display: grid; grid-template-columns: minmax(380px, 1.4fr) minmax(340px, 1fr); gap: 16px; }
   @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
@@ -55,51 +59,41 @@
 </style>
 </head>
 <body>
-<h1>🚒 FireFit Lauf-Analyse – Video-Tagging</h1>
+<div class="topbar">
+  <h1 data-i18n="h1">🚒 FireFit Lauf-Analyse – Video-Tagging</h1>
+  <div id="langswitch">
+    <button id="lang-de" type="button">DE</button>
+    <button id="lang-en" type="button">EN</button>
+  </div>
+</div>
 <div class="layout">
   <div><!-- linke Spalte: Video -->
     <div class="panel">
-      <div id="dropzone">Video hierher ziehen oder klicken zum Auswählen<br>
-        <small>(Datei bleibt lokal, es wird nichts hochgeladen)</small></div>
+      <div id="dropzone"></div>
       <input type="file" id="fileinput" accept="video/*" hidden>
       <video id="video"></video>
       <div id="timecode">00:00.00<span id="speed">1.0×</span></div>
       <div class="controls">
-        <button data-act="playpause" title="Leertaste">⏯ Play/Pause</button>
-        <button data-act="back5" title="Pfeil links">−5 s</button>
-        <button data-act="fwd5" title="Pfeil rechts">+5 s</button>
-        <button data-act="frameback" title=",">◂ 0,01 s</button>
-        <button data-act="framefwd" title=".">0,01 s ▸</button>
-        <button data-act="slower" title="-">Langsamer</button>
-        <button data-act="faster" title="+">Schneller</button>
+        <button data-act="playpause" data-i18n-title="tSpace">⏯ Play/Pause</button>
+        <button data-act="back5" data-i18n-title="tLeft">−5 s</button>
+        <button data-act="fwd5" data-i18n-title="tRight">+5 s</button>
+        <button data-act="frameback" title="," data-i18n="btnStepBack">◂ 0,01 s</button>
+        <button data-act="framefwd" title="." data-i18n="btnStepFwd">0,01 s ▸</button>
+        <button data-act="slower" title="-" data-i18n="btnSlower">Langsamer</button>
+        <button data-act="faster" title="+" data-i18n="btnFaster">Schneller</button>
       </div>
       <div class="controls">
-        <button class="primary" data-act="mark">⏱ Marke setzen (<span id="nextlabel">Start</span>) – Enter</button>
-        <button data-act="undo" title="U">↩ Letzte Marke löschen</button>
+        <button class="primary" data-act="mark"><span data-i18n="btnMarkPre">⏱ Marke setzen (</span><span id="nextlabel">Start</span><span data-i18n="btnMarkPost">) – Enter</span></button>
+        <button data-act="undo" title="U" data-i18n="btnUndo">↩ Letzte Marke löschen</button>
       </div>
-      <p class="hint">
-        Tasten: <kbd>Leertaste</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> ±5 s ·
-        <kbd>,</kbd>/<kbd>.</kbd> 0,01 s zurück/vor · <kbd>−</kbd>/<kbd>+</kbd> Tempo ·
-        <kbd>Enter</kbd> Marke setzen · <kbd>U</kbd> rückgängig.<br>
-        Ablauf: Beim Startsignal <kbd>Enter</kbd>, danach bei jedem Ereignis
-        (Hand am Seil, Schlauchpaket über Brüstung, …) wieder <kbd>Enter</kbd>.
-        Eine Ziel-Marke gibt es nicht — der letzte Split berechnet sich aus der
-        eingegebenen offiziellen Zielzeit.
-      </p>
+      <p class="hint" data-i18n-html="hintKeys"></p>
     </div>
 
     <div class="panel">
-      <h2>Video-Export mit Overlay</h2>
-      <p class="hint">
-        Erzeugt eine neue Videodatei mit laufender Rennzeit und nacheinander
-        eingeblendeten Splits. Die Einblendungen sitzen links im
-        <strong>Instagram-Reels-sicheren Bereich</strong> (oben, unten und rechts
-        bleibt Platz für Kamera-Icons, Caption und Aktionsleiste). Exportiert wird
-        von 3 s vor dem Start bis 3 s nach dem Ziel (= Zielzeit) — der Export läuft
-        in Echtzeit ab, das Vorschaubild zeigt währenddessen das Ergebnis.
-      </p>
+      <h2 data-i18n="h2Export">Video-Export mit Overlay</h2>
+      <p class="hint" data-i18n-html="hintExport"></p>
       <div class="actions">
-        <button data-act="exportvideo">🎥 Video mit Overlay exportieren</button>
+        <button data-act="exportvideo" data-i18n="btnExport">🎥 Video mit Overlay exportieren</button>
         <span id="exportstate"></span>
       </div>
       <canvas id="canvas" style="display:none; width:100%; max-height:60vh; object-fit:contain; background:#000; border-radius:8px; margin-top:10px;"></canvas>
@@ -108,95 +102,251 @@
 
   <div><!-- rechte Spalte: Daten -->
     <div class="panel">
-      <h2>Lauf-Daten</h2>
+      <h2 data-i18n="h2Data">Lauf-Daten</h2>
       <div class="row">
-        <div><label>Disziplin (Stations-Preset)</label>
+        <div><label data-i18n="lblPreset">Disziplin (Stations-Preset)</label>
           <select id="preset">
             <option value="Firefit">Firefit</option>
             <option value="Firefighter Challenge">Firefighter Challenge</option>
             <option value="Toughest Firefighter Alive">Toughest Firefighter Alive</option>
           </select></div>
-        <div><label>Datum</label><input type="date" id="datum"></div>
+        <div><label data-i18n="lblDate">Datum</label><input type="date" id="datum"></div>
       </div>
-      <label>Splits (eine Zeile je Split: NAME = Ereignis am Split-Ende)</label>
+      <label data-i18n="lblSplits">Splits (eine Zeile je Split: NAME = Ereignis am Split-Ende)</label>
       <textarea id="stationen" rows="8" spellcheck="false"></textarea>
-      <label>Wettkampf</label>
-      <input type="text" id="wettkampf" placeholder="z. B. 2026-05-17 Firefit Muenchen">
+      <label data-i18n="lblComp">Wettkampf</label>
+      <input type="text" id="wettkampf" data-i18n-ph="phComp">
       <div class="row">
-        <div><label>Name</label><input type="text" id="athlet" placeholder="z. B. Benjamin Fleischer"></div>
-        <div><label>Team</label><input type="text" id="team" placeholder="z. B. FFW Leonberg"></div>
+        <div><label data-i18n="lblName">Name</label><input type="text" id="athlet" data-i18n-ph="phName"></div>
+        <div><label>Team</label><input type="text" id="team" data-i18n-ph="phTeam"></div>
       </div>
       <div class="row">
-        <div><label>Zielzeit (s, offizielle Laufzeit)</label><input type="number" id="zielzeit" min="0" step="any" placeholder="z. B. 95.42"></div>
+        <div><label data-i18n="lblFinish">Zielzeit (s, offizielle Laufzeit)</label><input type="number" id="zielzeit" min="0" step="any" placeholder="95.42"></div>
         <div><label>Penalty (s)</label><input type="number" id="penalty" value="0" min="0" step="any"></div>
       </div>
-      <label>Video-Ordner (optional, für den Link in der Notiz)</label>
-      <input type="text" id="videodir" value="" placeholder="z. B. D:\Videos\Firefit">
+      <label data-i18n="lblVideoDir">Video-Ordner (optional, für den Link in der Notiz)</label>
+      <input type="text" id="videodir" value="" data-i18n-ph="phVideoDir">
     </div>
 
     <div class="panel">
-      <h2>Marken & Splits</h2>
+      <h2 data-i18n="h2Marks">Marken & Splits</h2>
       <table id="marks">
-        <thead><tr><th>Marke</th><th class="num">Videozeit</th><th class="num">Split (s)</th><th class="num">Kumuliert (s)</th><th></th></tr></thead>
+        <thead><tr><th data-i18n="thMark">Marke</th><th class="num" data-i18n="thVideoTime">Videozeit</th><th class="num">Split (s)</th><th class="num" data-i18n="thKum">Kumuliert (s)</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
       <p class="hint" id="gesamt"></p>
     </div>
 
     <div class="panel">
-      <h2>Obsidian-Notiz</h2>
+      <h2 data-i18n="h2Note">Markdown-Notiz (Obsidian)</h2>
       <textarea id="output" readonly spellcheck="false"></textarea>
       <div class="actions">
-        <button data-act="copy">📋 Kopieren</button>
-        <button data-act="download">⬇ Als .md speichern</button>
+        <button data-act="copy" data-i18n="btnCopy">📋 Kopieren</button>
+        <button data-act="download" data-i18n="btnSave">⬇ Als .md speichern</button>
         <span id="copystate"></span>
       </div>
-      <p class="hint">Markdown-Notiz mit allen Splits im Frontmatter — z. B. für ein Obsidian-Vault (Dataview-tauglich). Optional, das Tool funktioniert auch ohne.</p>
+      <p class="hint" data-i18n="hintNote"></p>
     </div>
   </div>
 </div>
 
 <script>
 "use strict";
-const FIREFIT_SPLITS = [
-  "UP = Hand am Seil",
-  "ROPE = Schlauchpaket über Brüstung",
-  "DOWN = Hand am Hammer",
-  "HAMMER = Hammer berührt Boden",
-  "HYDRANTS = Hand am Strahlrohr",
-  "HOSE = Abwurf Strahlrohr",
-  "TRANSITION = Erste Berührung Dummy",
-  "DUMMYDRAG = Ziel"
-];
-const PRESETS = {
-  "Firefit": FIREFIT_SPLITS,
-  "Firefighter Challenge": FIREFIT_SPLITS,
-  "Toughest Firefighter Alive": []
+// --- Sprachen / i18n ---
+const SPLITS = {
+  de: [
+    "UP = Hand am Seil",
+    "ROPE = Schlauchpaket über Brüstung",
+    "DOWN = Hand am Hammer",
+    "HAMMER = Hammer berührt Boden",
+    "HYDRANTS = Hand am Strahlrohr",
+    "HOSE = Abwurf Strahlrohr",
+    "TRANSITION = Erste Berührung Dummy",
+    "DUMMYDRAG = Ziel"
+  ],
+  en: [
+    "UP = Hand on the rope",
+    "ROPE = Donut roll over the rail",
+    "DOWN = Hand on the hammer",
+    "HAMMER = Hammer hits the ground",
+    "HYDRANTS = Hand on the nozzle",
+    "HOSE = Nozzle dropped",
+    "TRANSITION = First touch of the dummy",
+    "DUMMYDRAG = Finish"
+  ]
 };
+const I18N = {
+  de: {
+    title: "FireFit Lauf-Analyse – Video-Tagging",
+    h1: "🚒 FireFit Lauf-Analyse – Video-Tagging",
+    dropzone: "Video hierher ziehen oder klicken zum Auswählen<br><small>(Datei bleibt lokal, es wird nichts hochgeladen)</small>",
+    loaded: "Geladen: {file} (klicken für anderes Video)",
+    tSpace: "Leertaste", tLeft: "Pfeil links", tRight: "Pfeil rechts",
+    btnStepBack: "◂ 0,01 s", btnStepFwd: "0,01 s ▸",
+    btnSlower: "Langsamer", btnFaster: "Schneller",
+    btnMarkPre: "⏱ Marke setzen (", btnMarkPost: ") – Enter",
+    btnUndo: "↩ Letzte Marke löschen",
+    hintKeys: "Tasten: <kbd>Leertaste</kbd> Play/Pause · <kbd>←</kbd>/<kbd>→</kbd> ±5 s · " +
+      "<kbd>,</kbd>/<kbd>.</kbd> 0,01 s zurück/vor · <kbd>−</kbd>/<kbd>+</kbd> Tempo · " +
+      "<kbd>Enter</kbd> Marke setzen · <kbd>U</kbd> rückgängig.<br>" +
+      "Ablauf: Beim Startsignal <kbd>Enter</kbd>, danach bei jedem Ereignis " +
+      "(Hand am Seil, Schlauchpaket über Brüstung, …) wieder <kbd>Enter</kbd>. " +
+      "Eine Ziel-Marke gibt es nicht — der letzte Split berechnet sich aus der " +
+      "eingegebenen offiziellen Zielzeit.",
+    h2Export: "Video-Export mit Overlay",
+    hintExport: "Erzeugt eine neue Videodatei mit laufender Rennzeit und nacheinander " +
+      "eingeblendeten Splits. Die Einblendungen sitzen links im " +
+      "<strong>Instagram-Reels-sicheren Bereich</strong> (oben, unten und rechts " +
+      "bleibt Platz für Kamera-Icons, Caption und Aktionsleiste). Exportiert wird " +
+      "von 3 s vor dem Start bis 3 s nach dem Ziel (= Zielzeit) — der Export läuft " +
+      "in Echtzeit ab, das Vorschaubild zeigt währenddessen das Ergebnis.",
+    btnExport: "🎥 Video mit Overlay exportieren",
+    h2Data: "Lauf-Daten",
+    lblPreset: "Disziplin (Stations-Preset)", lblDate: "Datum",
+    lblSplits: "Splits (eine Zeile je Split: NAME = Ereignis am Split-Ende)",
+    lblComp: "Wettkampf", phComp: "z. B. 2026-05-17 Firefit Muenchen",
+    lblName: "Name", phName: "z. B. Max Mustermann", phTeam: "z. B. FF Musterstadt",
+    lblFinish: "Zielzeit (s, offizielle Laufzeit)",
+    lblVideoDir: "Video-Ordner (optional, für den Link in der Notiz)",
+    phVideoDir: "z. B. D:\\Videos\\Firefit",
+    h2Marks: "Marken & Splits",
+    thMark: "Marke", thVideoTime: "Videozeit", thKum: "Kumuliert (s)",
+    h2Note: "Markdown-Notiz (Obsidian)",
+    btnCopy: "📋 Kopieren", btnSave: "⬇ Als .md speichern",
+    hintNote: "Markdown-Notiz mit allen Splits im Frontmatter — z. B. für ein Obsidian-Vault (Dataview-tauglich). Optional, das Tool funktioniert auch ohne.",
+    start: "Start", done: "fertig ✓ (Ziel = Zielzeit)", endOf: "Ende ",
+    alertLoad: "Bitte zuerst ein Video laden.",
+    alertAllMarks: "Alle Marken gesetzt — der letzte Split ergibt sich aus der Zielzeit.",
+    alertStartMark: "Mindestens die Start-Marke setzen.",
+    alertFinish: "Bitte die offizielle Zielzeit eingeben — daraus wird das Ziel berechnet.",
+    alertRecorder: "Dieser Browser unterstützt keine Videoaufnahme (MediaRecorder fehlt).",
+    alertExportFail: "Export fehlgeschlagen: ",
+    delMark: "Marke löschen",
+    totalPrefix: "Gesamtzeit: ", inclPenalty: " (inkl. {p} s Penalty)",
+    promptFinish: "Offizielle Zielzeit eingeben — letzter Split und Gesamtzeit berechnen sich daraus.",
+    exporting: "Exportiere… ", exportDone: "Fertig ✓ (",
+    copied: "Kopiert ✓",
+    total: "GESAMT",
+    noteTableHead: "| Split | Ereignis (Ende) | Zeit (s) | Kumuliert (s) |",
+    noteObs: "## Beobachtungen", noteTraining: "## Konsequenzen fürs Training",
+    runFallback: "Lauf"
+  },
+  en: {
+    title: "FireFit Run Analysis – Video Tagging",
+    h1: "🚒 FireFit Run Analysis – Video Tagging",
+    dropzone: "Drag a video here or click to choose<br><small>(the file stays on your device, nothing is uploaded)</small>",
+    loaded: "Loaded: {file} (click to choose another video)",
+    tSpace: "Space", tLeft: "Left arrow", tRight: "Right arrow",
+    btnStepBack: "◂ 0.01 s", btnStepFwd: "0.01 s ▸",
+    btnSlower: "Slower", btnFaster: "Faster",
+    btnMarkPre: "⏱ Set marker (", btnMarkPost: ") – Enter",
+    btnUndo: "↩ Undo last marker",
+    hintKeys: "Keys: <kbd>Space</kbd> play/pause · <kbd>←</kbd>/<kbd>→</kbd> ±5 s · " +
+      "<kbd>,</kbd>/<kbd>.</kbd> 0.01 s back/forward · <kbd>−</kbd>/<kbd>+</kbd> speed · " +
+      "<kbd>Enter</kbd> set marker · <kbd>U</kbd> undo.<br>" +
+      "Workflow: press <kbd>Enter</kbd> at the start signal, then at every event " +
+      "(hand on the rope, donut roll over the rail, …). There is no finish marker — " +
+      "the last split is calculated from the official finish time.",
+    h2Export: "Video export with overlay",
+    hintExport: "Creates a new video file with the running race clock and splits " +
+      "appearing one after another. All overlays sit on the left inside the " +
+      "<strong>Instagram-Reels-safe area</strong> (top, bottom and right stay clear " +
+      "of camera icons, caption and action bar). The export covers 3 s before the " +
+      "start to 3 s after the finish (= official time) and runs in real time — " +
+      "the preview shows the result while recording.",
+    btnExport: "🎥 Export video with overlay",
+    h2Data: "Run data",
+    lblPreset: "Discipline (split preset)", lblDate: "Date",
+    lblSplits: "Splits (one line per split: NAME = event at end of split)",
+    lblComp: "Competition", phComp: "e.g. 2026-05-17 Firefit Munich",
+    lblName: "Name", phName: "e.g. John Doe", phTeam: "e.g. Sample Fire Dept.",
+    lblFinish: "Official finish time (s)",
+    lblVideoDir: "Video folder (optional, for the link in the note)",
+    phVideoDir: "e.g. D:\\Videos\\Firefit",
+    h2Marks: "Markers & splits",
+    thMark: "Marker", thVideoTime: "Video time", thKum: "Cumulative (s)",
+    h2Note: "Markdown note (Obsidian)",
+    btnCopy: "📋 Copy", btnSave: "⬇ Save as .md",
+    hintNote: "Markdown note with all splits in the frontmatter — e.g. for an Obsidian vault (Dataview-ready). Optional, the tool works without it.",
+    start: "Start", done: "done ✓ (finish = official time)", endOf: "End of ",
+    alertLoad: "Please load a video first.",
+    alertAllMarks: "All markers set — the last split is calculated from the finish time.",
+    alertStartMark: "Set at least the start marker.",
+    alertFinish: "Please enter the official finish time — the finish is calculated from it.",
+    alertRecorder: "This browser does not support video recording (MediaRecorder missing).",
+    alertExportFail: "Export failed: ",
+    delMark: "Delete marker",
+    totalPrefix: "Total time: ", inclPenalty: " (incl. {p} s penalty)",
+    promptFinish: "Enter the official finish time — the last split and total are calculated from it.",
+    exporting: "Exporting… ", exportDone: "Done ✓ (",
+    copied: "Copied ✓",
+    total: "TOTAL",
+    noteTableHead: "| Split | Event (end) | Time (s) | Cumulative (s) |",
+    noteObs: "## Observations", noteTraining: "## Training takeaways",
+    runFallback: "Run"
+  }
+};
+let lang = localStorage.getItem("ffsplit-lang") ||
+  ((navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en");
+const t = k => I18N[lang][k];
+
+function presetLines(name, l) {
+  return name === "Toughest Firefighter Alive" ? [] : SPLITS[l];
+}
+
 const STEP = 0.01; // Feinschritt in Sekunden (eine Hundertstel, feinste Anzeigestufe)
 const $ = id => document.getElementById(id);
 const video = $("video");
-let marks = [];          // { label, t }
+let marks = [];          // { t }
 let videoFileName = "";
 
 // --- Setup ---
 $("datum").value = new Date().toISOString().slice(0, 10);
-applyPreset();
 $("preset").addEventListener("change", applyPreset);
 $("stationen").addEventListener("input", render);
 ["wettkampf", "athlet", "team", "zielzeit", "penalty", "videodir", "datum"].forEach(id => $(id).addEventListener("input", render));
+$("lang-de").addEventListener("click", () => switchLang("de"));
+$("lang-en").addEventListener("click", () => switchLang("en"));
+applyPreset();
+applyLang(lang);
 
 function applyPreset() {
-  $("stationen").value = PRESETS[$("preset").value].join("\n");
+  $("stationen").value = presetLines($("preset").value, lang).join("\n");
   render();
 }
+function switchLang(l) {
+  if (l === lang || exporting) return;
+  // Preset-Text nur mitwechseln, wenn er nicht von Hand angepasst wurde
+  const presetName = $("preset").value;
+  const wasPreset = $("stationen").value.trim() === presetLines(presetName, lang).join("\n").trim();
+  lang = l;
+  if (wasPreset) $("stationen").value = presetLines(presetName, l).join("\n");
+  applyLang(l);
+}
+function applyLang(l) {
+  lang = l;
+  localStorage.setItem("ffsplit-lang", l);
+  document.documentElement.lang = l;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = t(el.dataset.i18nPh));
+  document.querySelectorAll("[data-i18n-title]").forEach(el => el.title = t(el.dataset.i18nTitle));
+  $("lang-de").classList.toggle("active", l === "de");
+  $("lang-en").classList.toggle("active", l === "en");
+  const dzEl = $("dropzone");
+  if (videoFileName) dzEl.textContent = t("loaded").replace("{file}", videoFileName);
+  else dzEl.innerHTML = t("dropzone");
+  render();
+}
+
 // eine Zeile je Split: "NAME = Ereignis am Split-Ende"
 function segments() {
   return $("stationen").value.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
     const i = l.indexOf("=");
     return i >= 0
       ? { name: l.slice(0, i).trim(), event: l.slice(i + 1).trim() }
-      : { name: l, event: "Ende " + l };
+      : { name: l, event: t("endOf") + l };
   });
 }
 
@@ -214,7 +364,7 @@ function loadVideo(file) {
   videoFileName = file.name;
   video.src = URL.createObjectURL(file);
   video.style.display = "block";
-  dz.textContent = "Geladen: " + file.name + " (klicken für anderes Video)";
+  dz.textContent = t("loaded").replace("{file}", file.name);
   marks = [];
   render();
 }
@@ -258,14 +408,14 @@ document.addEventListener("keydown", e => {
 
 // --- Marken ---
 function nextLabel() {
-  if (marks.length === 0) return "Start";
+  if (marks.length === 0) return t("start");
   const seg = segments();
   // das letzte Segment endet an der offiziellen Zielzeit, nicht an einer Marke
   return marks.length - 1 < seg.length - 1 ? seg[marks.length - 1].event : null;
 }
 function mark() {
-  if (!video.src) return alert("Bitte zuerst ein Video laden.");
-  if (nextLabel() === null) return alert("Alle Marken gesetzt — der letzte Split ergibt sich aus der Zielzeit.");
+  if (!video.src) return alert(t("alertLoad"));
+  if (nextLabel() === null) return alert(t("alertAllMarks"));
   marks.push({ t: video.currentTime });
   render();
 }
@@ -315,31 +465,32 @@ function splitsData() {
 }
 function render() {
   const lbl = nextLabel();
-  $("nextlabel").textContent = lbl === null ? "fertig ✓ (Ziel = Zielzeit)" : lbl;
+  $("nextlabel").textContent = lbl === null ? t("done") : lbl;
   const tbody = $("marks").querySelector("tbody");
   tbody.innerHTML = "";
   const rows = splitsData();
   marks.forEach((m, i) => {
     const tr = document.createElement("tr");
     const r = rows[i - 1];
-    const label = i === 0 ? "Start" : r.name + " · " + r.event;
+    const label = i === 0 ? t("start") : r.name + " · " + r.event;
     tr.innerHTML = "<td>" + label + "</td><td class='num'>" + fmtClock(m.t) + "</td>" +
       "<td class='num'>" + (r ? r.split.toFixed(2) : "–") + "</td>" +
       "<td class='num'>" + (r ? r.kum.toFixed(2) : "–") + "</td><td></td>";
     const del = document.createElement("button");
-    del.className = "del"; del.textContent = "✕"; del.title = "Marke löschen";
+    del.className = "del"; del.textContent = "✕"; del.title = t("delMark");
     del.addEventListener("click", () => removeMark(i));
     tr.lastElementChild.appendChild(del);
     tbody.appendChild(tr);
   });
   const pen = penaltySecs(), finish = finishTime();
   $("gesamt").textContent = finish !== null
-    ? "Gesamtzeit: " + (finish + pen).toFixed(2) + " s" +
-      (pen ? " (inkl. " + pen.toFixed(2) + " s Penalty)" : "")
-    : "Offizielle Zielzeit eingeben — letzter Split und Gesamtzeit berechnen sich daraus.";
+    ? t("totalPrefix") + (finish + pen).toFixed(2) + " s" +
+      (pen ? t("inclPenalty").replace("{p}", pen.toFixed(2)) : "")
+    : t("promptFinish");
   $("output").value = buildNote();
 }
 function buildNote() {
+  // Frontmatter-Keys bleiben sprachunabhängig stabil (Dataview-Kompatibilität)
   const rows = splitsData();
   const datum = $("datum").value || "";
   const wettkampf = $("wettkampf").value.trim();
@@ -362,22 +513,22 @@ function buildNote() {
   fm += "video: \"" + videoPath.replace(/\\/g, "/") + "\"\n---\n";
 
   let body = "# " + datum + " " + (wettkampf || disziplin) + "\n\n## Splits\n";
-  body += "| Split | Ereignis (Ende) | Zeit (s) | Kumuliert (s) |\n|-------|-----------------|----------|---------------|\n";
+  body += t("noteTableHead") + "\n|-------|-----------------|----------|---------------|\n";
   rows.forEach(r => body += "| " + r.name + " | " + r.event + " | " + r.split.toFixed(2) + " | " + r.kum.toFixed(2) + " |\n");
   if (pen) body += "| PENALTY |  | +" + pen.toFixed(2) + " |  |\n";
-  if (finish !== null) body += "| **GESAMT** |  | **" + gesamt + "** |  |\n";
-  body += "\n## Beobachtungen\n-\n\n## Konsequenzen fürs Training\n-\n";
+  if (finish !== null) body += "| **" + t("total") + "** |  | **" + gesamt + "** |  |\n";
+  body += "\n" + t("noteObs") + "\n-\n\n" + t("noteTraining") + "\n-\n";
   return fm + body;
 }
 function noteFileName() {
   const athlet = $("athlet").value.trim();
-  const base = ($("datum").value || "Lauf") + " " +
+  const base = ($("datum").value || t("runFallback")) + " " +
     ($("wettkampf").value.trim() || $("preset").value) + (athlet ? " " + athlet : "");
   return asciiName(base) + ".md";
 }
 function copyNote() {
   navigator.clipboard.writeText($("output").value).then(() => {
-    $("copystate").textContent = "Kopiert ✓";
+    $("copystate").textContent = t("copied");
     setTimeout(() => $("copystate").textContent = "", 2000);
   });
 }
@@ -408,7 +559,7 @@ function box(ctx, x, y, bw, bh, color) {
   ctx.fill();
 }
 function drawOverlay(ctx, w, h, now, t0, tEnd, rows, penalty, info) {
-  const t = Math.min(Math.max(now - t0, 0), tEnd - t0);
+  const dt = Math.min(Math.max(now - t0, 0), tEnd - t0);
   // an der kleineren Kante skalieren, damit Hochkant-Videos nicht zugedeckt werden
   const base = Math.min(w, h);
   const fs = Math.max(14, Math.round(base * 0.045)); // eine Größe für alles
@@ -436,14 +587,14 @@ function drawOverlay(ctx, w, h, now, t0, tEnd, rows, penalty, info) {
 
   // Laufende Rennzeit (grün nach dem Ziel)
   ctx.font = "700 " + fs + "px Consolas, monospace";
-  const timeTxt = "⏱ " + fmtRace(t);
+  const timeTxt = "⏱ " + fmtRace(dt);
   const tw = ctx.measureText(timeTxt).width;
   box(ctx, pad, y, tw + pad * 2, Math.round(fs * 1.5), "rgba(0,0,0,0.6)");
   ctx.fillStyle = now >= tEnd ? "#40c057" : "#ffffff";
   ctx.fillText(timeTxt, pad * 2, y + fs * 0.78);
 
-  // Splits unten links: abgeschlossene stehen fest, der aktive läuft live mit;
-  // GESAMT nach dem Ziel. Letzte Zeile jeweils hervorgehoben.
+  // Splits: abgeschlossene stehen fest, der aktive läuft live mit;
+  // GESAMT/TOTAL nach dem Ziel. Letzte Zeile jeweils hervorgehoben.
   ctx.font = "600 " + fs + "px Consolas, monospace";
   const items = [];
   rows.forEach(r => {
@@ -453,7 +604,7 @@ function drawOverlay(ctx, w, h, now, t0, tEnd, rows, penalty, info) {
   });
   if (now >= tEnd && rows.length) {
     if (penalty > 0) items.push(["PENALTY", "+" + penalty.toFixed(2)]);
-    items.push(["GESAMT", fmtRace(tEnd - t0 + (penalty || 0))]);
+    items.push([t("total"), fmtRace(tEnd - t0 + (penalty || 0))]);
   }
   if (!items.length) return;
   // Boxbreite eng am Inhalt: längster Name + Abstand + längste Zeit
@@ -468,20 +619,20 @@ function drawOverlay(ctx, w, h, now, t0, tEnd, rows, penalty, info) {
   const y0 = safeBottom - items.length * rowH - pad;
   box(ctx, pad, y0, boxW, items.length * rowH + pad, "rgba(0,0,0,0.6)");
   items.forEach(([name, val], i) => {
-    const y = y0 + pad / 2 + rowH * i + rowH / 2;
+    const yy = y0 + pad / 2 + rowH * i + rowH / 2;
     ctx.fillStyle = name === "PENALTY" ? "#ff4d4d"
       : (i === items.length - 1 ? "#ffa94d" : "#ffffff");
-    ctx.textAlign = "left";  ctx.fillText(name, pad * 2, y);
-    ctx.textAlign = "right"; ctx.fillText(val, pad + boxW - pad, y);
+    ctx.textAlign = "left";  ctx.fillText(name, pad * 2, yy);
+    ctx.textAlign = "right"; ctx.fillText(val, pad + boxW - pad, yy);
   });
   ctx.textAlign = "left";
 }
 
 async function exportVideo() {
-  if (!video.src) return alert("Bitte zuerst ein Video laden.");
-  if (marks.length < 1) return alert("Mindestens die Start-Marke setzen.");
-  if (finishTime() === null) return alert("Bitte die offizielle Zielzeit eingeben — daraus wird das Ziel berechnet.");
-  if (!window.MediaRecorder) return alert("Dieser Browser unterstützt keine Videoaufnahme (MediaRecorder fehlt).");
+  if (!video.src) return alert(t("alertLoad"));
+  if (marks.length < 1) return alert(t("alertStartMark"));
+  if (finishTime() === null) return alert(t("alertFinish"));
+  if (!window.MediaRecorder) return alert(t("alertRecorder"));
   if (exporting) return;
   exporting = true;
 
@@ -533,7 +684,7 @@ async function exportVideo() {
     const tick = () => {
       draw();
       const prog = Math.min(1, (video.currentTime - from) / (to - from));
-      $("exportstate").textContent = "Exportiere… " + Math.round(prog * 100) + " %";
+      $("exportstate").textContent = t("exporting") + Math.round(prog * 100) + " %";
       if (video.currentTime >= to || video.ended) { video.pause(); rec.stop(); res(); }
       else requestAnimationFrame(tick);
     };
@@ -549,10 +700,10 @@ async function exportVideo() {
   a.click();
   URL.revokeObjectURL(a.href);
 
-  $("exportstate").textContent = "Fertig ✓ (" + (blob.size / 1e6).toFixed(1) + " MB, ." + ext + ")";
+  $("exportstate").textContent = t("exportDone") + (blob.size / 1e6).toFixed(1) + " MB, ." + ext + ")";
   } catch (err) {
     $("exportstate").textContent = "";
-    alert("Export fehlgeschlagen: " + err.message);
+    alert(t("alertExportFail") + err.message);
   } finally {
     video.pause();
     canvas.style.display = "none";
